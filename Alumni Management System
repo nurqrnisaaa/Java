@@ -1,0 +1,235 @@
+import java.util.Scanner;
+
+class Alumni {
+    String alumniID;
+    String name;
+    int graduationYear; 
+    String degree;
+
+    public Alumni(String alumniID, String name, int graduationYear, String degree) {
+        this.alumniID = alumniID;
+        this.name = name;
+        this.graduationYear = graduationYear;
+        this.degree = degree;
+    }
+
+    public void display() {
+        System.out.println("Details about the Alumni:");
+        System.out.println("Alumni ID: " + alumniID);
+        System.out.println("Alumni Name: " + name);
+        System.out.println("Graduation Year: " + graduationYear);
+        System.out.println("Degree: " + degree);
+    }
+}
+
+class DomesticAlumni extends Alumni {
+    String currentCity;
+    String employer;
+    
+    public DomesticAlumni(String alumniID, String name, int graduationYear, String degree, 
+                         String currentCity, String employer) {
+        super(alumniID, name, graduationYear, degree);
+        this.currentCity = currentCity;
+        this.employer = employer;
+    }
+
+    @Override
+    public void display() {
+        super.display();
+        System.out.println("Current City: " + currentCity);
+        System.out.println("Employer: " + employer);
+    }
+}
+
+class InternationalAlumni extends Alumni {
+    String country;
+    String workPermitStatus;
+    
+    public InternationalAlumni(String alumniID, String name, int graduationYear, String degree,
+                              String country, String workPermitStatus) {
+        super(alumniID, name, graduationYear, degree);
+        this.country = country;
+        this.workPermitStatus = workPermitStatus;
+    }
+
+    @Override 
+    public void display() {
+        super.display();
+        System.out.println("Country: " + country);
+        System.out.println("Work Permit Status: " + workPermitStatus);
+    }
+}
+
+public class AlumniManagementSystem {
+    static Alumni[] alumni = new Alumni[100];
+    static int count = 0;
+    static Scanner input = new Scanner(System.in);
+    
+    public static void main(String[] args) {
+        int choice;
+        do {
+            System.out.println("-----------------------------------------------------------------");
+            System.out.println("|              UNITEN Alumni Management System                   |");
+            System.out.println("-----------------------------------------------------------------");
+            System.out.println("| 1. Add Alumni                                                  |");
+            System.out.println("| 2. View Alumni Records                                         |");
+            System.out.println("| 3. Search Alumni Records                                       |");
+            System.out.println("| 4. Update Alumni Records                                       |");
+            System.out.println("| 5. Delete Alumni Records                                       |");
+            System.out.println("| 6. Exit                                                        |");
+            System.out.println("-----------------------------------------------------------------");
+            System.out.print("Enter your choice: ");
+            choice = input.nextInt();
+            input.nextLine(); // Consume newline
+            
+            switch(choice) {
+                case 1: 
+                    addAlumni();
+                    break;
+                case 2:
+                    viewAlumni();
+                    break;
+                case 3:
+                    searchAlumni();
+                    break;
+                case 4:
+                    updateAlumni();
+                    break;
+                case 5: 
+                    deleteAlumni();
+                    break;
+                case 6:
+                    System.out.println("Exiting system. Goodbye!");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        } while (choice != 6);
+    }
+    
+    static void addAlumni() {
+        System.out.println("1. Domestic Alumni");
+        System.out.println("2. International Alumni");
+        System.out.print("Enter type: ");
+        int type = input.nextInt();
+        input.nextLine(); // Consume newline
+        
+        System.out.print("Alumni ID: ");
+        String alumniID = input.nextLine();
+        System.out.print("Name: ");
+        String name = input.nextLine();
+        System.out.print("Graduation Year: ");
+        int graduationYear = input.nextInt();
+        input.nextLine(); // Consume newline
+        System.out.print("Degree: ");
+        String degree = input.nextLine();
+        
+        if(type == 1) {
+            System.out.print("Current City: ");
+            String currentCity = input.nextLine();
+            System.out.print("Employer: ");
+            String employer = input.nextLine();
+            
+            alumni[count++] = new DomesticAlumni(alumniID, name, graduationYear, degree, currentCity, employer);
+        } else {
+            System.out.print("Country: ");
+            String country = input.nextLine();
+            System.out.print("Work Permit Status: ");
+            String workPermitStatus = input.nextLine();
+            
+            alumni[count++] = new InternationalAlumni(alumniID, name, graduationYear, degree, country, workPermitStatus);
+        }
+        System.out.println("Alumni added successfully!");
+    }
+    
+    static void viewAlumni() {
+        if(count == 0) {
+            System.out.println("No alumni records found.");
+            return;
+        }
+        
+        for (int i = 0; i < count; i++) {
+            System.out.println("-----------------------------------------------------------------");
+            alumni[i].display();
+            System.out.println("-----------------------------------------------------------------");
+        } 
+    }
+    
+    static void searchAlumni() {
+        if(count == 0) {
+            System.out.println("No alumni records found.");
+            return;
+        }
+        
+        System.out.print("Enter Alumni ID to search: ");
+        String searchID = input.nextLine();
+        
+        boolean found = false;
+        for (int i = 0; i < count; i++) {
+            if(alumni[i].alumniID.equals(searchID)) {
+                System.out.println("Alumni found:");
+                alumni[i].display();
+                found = true;
+                break;
+            }
+        }
+        
+        if(!found) {
+            System.out.println("Alumni with ID " + searchID + " not found.");
+        }
+    }
+    
+    static void updateAlumni() {
+        if(count == 0) {
+            System.out.println("No alumni records found.");
+            return;
+        }
+        
+        System.out.print("Enter Alumni ID to update: ");
+        String updateID = input.nextLine();
+        
+        for (int i = 0; i < count; i++) {
+            if(alumni[i].alumniID.equals(updateID)) {
+                System.out.println("Current details:");
+                alumni[i].display();
+                
+                System.out.println("\nEnter new details:");
+                System.out.print("Name: ");
+                alumni[i].name = input.nextLine();
+                System.out.print("Graduation Year: ");
+                alumni[i].graduationYear = input.nextInt();
+                input.nextLine();
+                System.out.print("Degree: ");
+                alumni[i].degree = input.nextLine();
+                
+                System.out.println("Alumni record updated successfully!");
+                return;
+            }
+        }
+        System.out.println("Alumni with ID " + updateID + " not found.");
+    }
+    
+    static void deleteAlumni() {
+        if(count == 0) {
+            System.out.println("No alumni records found.");
+            return;
+        }
+        
+        System.out.print("Enter Alumni ID to delete: ");
+        String deleteID = input.nextLine();
+        
+        for (int i = 0; i < count; i++) {
+            if(alumni[i].alumniID.equals(deleteID)) {
+                // Shift elements left
+                for (int j = i; j < count - 1; j++) {
+                    alumni[j] = alumni[j + 1];
+                }
+                alumni[count - 1] = null;
+                count--;
+                System.out.println("Alumni record deleted successfully!");
+                return;
+            }
+        }
+        System.out.println("Alumni with ID " + deleteID + " not found.");
+    }
+}
